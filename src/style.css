@@ -1,0 +1,397 @@
+@font-face {
+  font-family: "Array";
+  src: url("/fonts/Array-BoldWide.otf") format("opentype");
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  --cream: #f3ede1;
+  --ink: #050505;
+  --font: "Array", "Arial Black", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+body.hide-cursor {
+  cursor: none;
+}
+
+/* A fixed 1920x1080 stage, scaled to fit whatever screen it is on. */
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  overflow: hidden;
+  background: #000;
+  color: var(--cream);
+  font-family: var(--font);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+#stage > * {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- backgrounds ---------- */
+
+#bg {
+  will-change: filter;
+}
+
+.slot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.slot img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: auto;
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+
+.slot.float img {
+  left: 50%;
+  top: 50%;
+  width: auto;
+  height: 1240px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+}
+
+#shade {
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.84) 0%, rgb(0 0 0 / 0.66) 55%, rgb(0 0 0 / 0.5) 100%);
+  opacity: 0;
+}
+
+#vignette {
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgb(0 0 0 / 0.55) 100%);
+}
+
+/* ---------- grain ---------- */
+
+#grain-a,
+#grain-b {
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+#grain-a {
+  mix-blend-mode: overlay;
+}
+
+#grain-b {
+  mix-blend-mode: screen;
+  opacity: 0.08;
+}
+
+#stage.is-light #grain-b {
+  mix-blend-mode: multiply;
+}
+
+#flash {
+  pointer-events: none;
+  background: var(--cream);
+  opacity: 0;
+}
+
+/* ---------- type ---------- */
+
+.xerox {
+  filter: url(#xerox);
+}
+
+.xerox-heavy {
+  filter: url(#xerox-heavy);
+}
+
+.label {
+  font-size: 22px;
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+
+#corners .corner {
+  position: absolute;
+  font-size: 20px;
+  letter-spacing: 0.16em;
+  text-shadow: 0 0 18px rgb(0 0 0 / 0.7);
+}
+
+.corner.tl {
+  left: 72px;
+  top: 64px;
+}
+
+.corner.tr {
+  right: 72px;
+  top: 64px;
+}
+
+.corner.bl {
+  left: 72px;
+  bottom: 64px;
+}
+
+/* ---------- timer ---------- */
+
+#timer {
+  inset: auto;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+#timer .kicker {
+  font-size: 30px;
+  text-shadow: 0 0 24px rgb(0 0 0 / 0.6);
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+}
+
+#timer .clock {
+  font-size: 300px;
+  line-height: 0.8;
+  display: flex;
+  white-space: nowrap;
+  text-shadow: 0 0 60px rgb(0 0 0 / 0.25);
+}
+
+#timer .clock span {
+  display: inline-block;
+  text-align: center;
+  width: var(--dw, 0.78em);
+}
+
+#timer .clock span.colon {
+  width: 0.34em;
+}
+
+/* ---------- moments ---------- */
+
+#moment {
+  pointer-events: none;
+  padding: 140px 160px 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#moment .m-kicker {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 26px;
+  letter-spacing: 0.24em;
+  margin-bottom: 56px;
+}
+
+#moment .m-kicker::before {
+  content: "";
+  width: 72px;
+  height: 4px;
+  background: currentColor;
+}
+
+#moment .m-text {
+  font-size: 60px;
+  line-height: 1.12;
+  max-width: 1560px;
+  text-wrap: balance;
+}
+
+#moment .m-title {
+  font-size: 140px;
+  line-height: 0.92;
+  max-width: 1600px;
+  text-wrap: balance;
+}
+
+#moment .m-details {
+  display: flex;
+  gap: 120px;
+  margin-top: 72px;
+}
+
+#moment .m-details .lbl,
+#moment .m-row .lbl {
+  font-size: 20px;
+  letter-spacing: 0.2em;
+  opacity: 0.8;
+  margin-bottom: 14px;
+}
+
+#moment .m-details .val {
+  font-size: 48px;
+}
+
+#moment .m-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+#moment .m-row {
+  display: grid;
+  grid-template-columns: 1fr 440px 440px;
+  align-items: baseline;
+  gap: 40px;
+  padding: 40px 0;
+  border-top: 3px solid rgb(243 237 225 / 0.6);
+}
+
+#moment .m-row:last-child {
+  border-bottom: 3px solid rgb(243 237 225 / 0.6);
+}
+
+#moment .m-row .name {
+  font-size: 46px;
+  line-height: 1;
+}
+
+#moment .m-row .when,
+#moment .m-row .where {
+  font-size: 30px;
+  letter-spacing: 0.04em;
+}
+
+.line-mask {
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* ---------- finale ---------- */
+
+#finale {
+  pointer-events: none;
+  opacity: 0;
+  color: var(--cream);
+  background: var(--ink);
+}
+
+#stage.is-light #finale {
+  color: var(--ink);
+  background: var(--cream);
+}
+
+#finale .num {
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: 0.8;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+#finale .num.big {
+  font-size: 620px;
+}
+
+#finale .num.pile {
+  font-size: 190px;
+}
+
+/* ---------- welcome ---------- */
+
+#welcome {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+}
+
+#welcome .bgimg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#welcome .bgimg img {
+  height: 1300px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+}
+
+#welcome .words {
+  position: relative;
+  font-size: 270px;
+  line-height: 0.84;
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+
+#welcome .words div {
+  will-change: transform;
+}
+
+/* ---------- chrome outside the stage ---------- */
+
+#hint,
+#loading {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  color: #ddd;
+  font: 13px/1.2 system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: opacity 0.4s;
+}
+
+#hint b {
+  color: #fff;
+}
+
+#loading {
+  bottom: 50%;
+}
+
+body.running #hint,
+body.ready #loading {
+  opacity: 0;
+  pointer-events: none;
+}
