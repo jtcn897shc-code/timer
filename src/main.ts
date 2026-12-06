@@ -93,13 +93,18 @@ function nudge(sec: number) {
 
 /* ---------- timer display ---------- */
 
+const two = (n: number) => String(n).padStart(2, "0");
+
 function format(secs: number) {
-  const m = Math.floor(secs / 60);
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
   const s = secs % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  // More than an hour away (e.g. ?end= opened early): show hours instead of 534 minutes.
+  return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`;
 }
 
 function drawClock(secs: number) {
+  clock.classList.toggle("long", secs >= 3600);
   clock.innerHTML = [...format(secs)]
     .map((c) => (c === ":" ? '<span class="colon">:</span>' : `<span>${c}</span>`))
     .join("");
