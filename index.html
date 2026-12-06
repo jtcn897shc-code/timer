@@ -31,10 +31,14 @@
       <div id="bg"></div>
       <div id="shade"></div>
 
+      <div id="scrim"></div>
+      <img id="logo" src="/logo.png" alt="Jesus Is Lord Church Abbotsford" />
       <div id="corners">
-        <span class="corner tl"></span>
-        <span class="corner tr"></span>
-        <span class="corner bl"></span>
+        <div class="corner tr">
+          <div class="svc"></div>
+          <div class="when"></div>
+        </div>
+        <div class="corner bl"></div>
       </div>
 
       <div id="moment"></div>
@@ -53,8 +57,26 @@
       <div id="flash"></div>
     </div>
 
-    <div id="hint">
-      <b>Space</b> start / pause · <b>F</b> fullscreen · <b>← →</b> ±10s · <b>R</b> reset
+    <div id="panel" role="toolbar" aria-label="Countdown controls">
+      <button data-act="play" class="primary" aria-label="Start">▶ Start</button>
+      <button data-act="reset" aria-label="Reset to 10:00">↺ Reset</button>
+      <span class="sep"></span>
+      <button data-act="-60">−1m</button>
+      <button data-act="-10">−10s</button>
+      <button data-act="+10">+10s</button>
+      <button data-act="+60">+1m</button>
+      <span class="sep"></span>
+      <form data-form="set">
+        <label>Set <input name="v" inputmode="numeric" placeholder="10:00" size="5" /></label>
+        <button>Set</button>
+      </form>
+      <form data-form="end">
+        <label>End at <input name="v" type="time" value="15:00" /></label>
+        <button>Go</button>
+      </form>
+      <span class="sep"></span>
+      <button data-act="full" aria-label="Fullscreen">⛶</button>
+      <div class="status"></div>
     </div>
     <div id="loading">Loading…</div>
 

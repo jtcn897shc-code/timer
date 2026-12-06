@@ -14,14 +14,17 @@ npm run build    # static site in dist/, ready for any host (Vercel, Netlify, a 
 
 ## Controls
 
-| Key | Does |
-|---|---|
-| Space / click | Start or pause |
-| F | Fullscreen |
-| ← / → | Add or remove 10 s (hold Shift for 60 s) |
-| R | Reset |
+It always opens paused at **10:00**. Move the mouse (or tap) and a control bar appears at the
+bottom; it hides itself after 3 seconds so the projected picture stays clean.
 
-The mouse pointer hides itself after two seconds.
+| Control | Does |
+|---|---|
+| ▶ Start / ❚❚ Pause (or Space) | Start or pause |
+| ↺ Reset (or R) | Back to 10:00, paused |
+| −1m −10s +10s +1m (or ← → , Shift for a minute) | Adjust while running or paused |
+| Set `mm:ss` | Jump to an exact time left, e.g. `7:30` (a plain `8` means 8 minutes) |
+| End at `3:00 PM` → Go | Counts down to that clock time. Holds at 10:00 until ten minutes before, then runs by itself |
+| ⛶ (or F) | Fullscreen |
 
 ## URL options
 
@@ -29,17 +32,17 @@ The mouse pointer hides itself after two seconds.
 |---|---|---|
 | `t` | `?t=90` | Countdown length in seconds (handy for rehearsing the ending) |
 | `start` | `?start` | Starts right away |
-| `end` | `?end=15:00` | Counts down to that clock time today and starts by itself, so it hits zero exactly at 3:00 PM |
+| `end` | `?end=15:00` | Same as End at: holds at 10:00, then hits zero exactly at 3:00 PM |
 
 ## Editing
 
-Everything you would change is in `src/config.ts`: the corner text, the Vision and
+Everything you would change is in `src/config.ts`: the service name, day/time and address, the Vision and
 Mission wording, the announcements, when each one appears (`at` = seconds left), which
 background goes with it, and the background list.
 
 - Backgrounds live in `public/bg/`. Add a `.webp`/`.jpg` there and add a line to `BACKGROUNDS`.
   `cover` fills the screen and pans; `float` suits a dark photo with one subject in the middle.
-- The font is Array Bold Wide (`public/fonts/`).
+- The font is Array Bold Wide (`public/fonts/`). The logo is `public/logo.png`.
 
 ## Timeline (default)
 

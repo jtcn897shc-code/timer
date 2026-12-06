@@ -23,6 +23,8 @@ const stage = $("#stage");
 const bgRoot = $("#bg");
 const shade = $("#shade");
 const corners = $("#corners");
+const logo = $("#logo");
+const scrim = $("#scrim");
 const timer = $("#timer");
 const kicker = $("#timer .kicker");
 const clock = $("#timer .clock");
@@ -50,45 +52,69 @@ const params = new URLSearchParams(location.search);
 const duration = Number(params.get("t")) || DURATION;
 const endParam = params.get("end"); // e.g. ?end=15:00 finishes at 3:00 PM today
 
-let running = false;
-let endAt = 0; // performance.now() timestamp when the count hits zero
+// Three ways the clock can be running:
+//   paused     holds `pausedLeft`
+//   running    counts down to `endAt` (a performance.now() time)
+//   scheduled  counts down to `wallTarget`, a clock time like 3:00 PM, and holds at
+//              10:00 until it is ten minutes away
+type Mode = "paused" | "running" | "scheduled";
+let mode: Mode = "paused";
+let endAt = 0;
 let pausedLeft = duration * 1000;
-let wallTarget: number | null = null;
-
-if (endParam && /^\d{1,2}:\d{2}$/.test(endParam)) {
-  const [h, m] = endParam.split(":").map(Number);
-  const d = new Date();
-  d.setHours(h, m, 0, 0);
-  wallTarget = d.getTime();
-}
+let wallTarget = 0;
 
 function msLeft(now: number) {
-  if (wallTarget !== null) return wallTarget - Date.now();
-  return running ? endAt - now : pausedLeft;
+  if (mode === "scheduled") return Math.min(wallTarget - Date.now(), duration * 1000);
+  return mode === "running" ? endAt - now : pausedLeft;
 }
 
 function start() {
-  if (running || wallTarget !== null) return;
-  running = true;
+  if (mode !== "paused") return;
+  mode = "running";
   endAt = performance.now() + pausedLeft;
-  document.body.classList.add("running");
+  updatePanel();
 }
 
 function pause() {
-  if (!running || wallTarget !== null) return;
-  pausedLeft = Math.max(0, endAt - performance.now());
-  running = false;
-  document.body.classList.remove("running");
+  if (mode === "paused") return;
+  pausedLeft = Math.max(0, msLeft(performance.now()));
+  mode = "paused";
+  updatePanel();
+}
+
+function reset() {
+  mode = "paused";
+  pausedLeft = duration * 1000;
+  updatePanel();
 }
 
 function nudge(sec: number) {
-  if (wallTarget !== null) {
-    wallTarget += sec * 1000;
-  } else if (running) {
-    endAt += sec * 1000;
+  if (mode === "scheduled") wallTarget += sec * 1000;
+  else if (mode === "running") endAt += sec * 1000;
+  else pausedLeft = Math.max(0, pausedLeft + sec * 1000);
+  updatePanel();
+}
+
+/** Jump to an exact time left, keeping whether it is running or paused. */
+function setLeft(sec: number) {
+  if (mode === "paused") {
+    pausedLeft = sec * 1000;
   } else {
-    pausedLeft = Math.max(0, pausedLeft + sec * 1000);
+    mode = "running";
+    endAt = performance.now() + sec * 1000;
   }
+  updatePanel();
+}
+
+/** Count down to a clock time today ("15:00"). */
+function scheduleEnd(hhmm: string) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
+  if (!m) return;
+  const d = new Date();
+  d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+  wallTarget = d.getTime();
+  mode = "scheduled";
+  updatePanel();
 }
 
 /* ---------- timer display ---------- */
@@ -128,7 +154,7 @@ function timerTo(place: typeof timerPlace) {
   if (place === "hero") {
     gsap.to(timer, { x: 0, y: 0, scale: 1, opacity: 1, duration: 1.1, ease: "expo.inOut" });
     gsap.to(kicker, { opacity: 1, duration: 0.5, delay: 0.7 });
-    gsap.to(corners, { opacity: 1, duration: 0.8, delay: 0.5 });
+    gsap.to([corners, logo, scrim], { opacity: 1, duration: 0.8, delay: 0.5 });
   } else if (place === "corner") {
     const s = 0.26;
     const w = clock.offsetWidth * s;
@@ -149,7 +175,7 @@ function timerTo(place: typeof timerPlace) {
     });
   } else {
     gsap.to(timer, { scale: 1.25, opacity: 0, duration: 0.35, ease: "power2.in" });
-    gsap.to(corners, { opacity: 0, duration: 0.3 });
+    gsap.to([corners, logo, scrim], { opacity: 0, duration: 0.3 });
   }
 }
 
@@ -282,7 +308,7 @@ function onSecond(secs: number, now: number) {
     bg.fade = gsap.utils.interpolate(1.2, 0.12, f);
     gsap.to(grade, { sat: gsap.utils.interpolate(0.9, 0.15, f), bright: gsap.utils.interpolate(1, 0.85, f), duration: 0.8 });
     gsap.to(grain, { level: gsap.utils.interpolate(0.42, 0.68, f), duration: 0.8 });
-    if (running || wallTarget !== null) {
+    if (mode !== "paused") {
       gsap.fromTo(clock, { scale: 1.06 }, { scale: 1, duration: 0.6, ease: "expo.out" });
     }
   }
@@ -308,14 +334,71 @@ function frame(now: number) {
 
 /* ---------- controls ---------- */
 
+const panel = $("#panel");
+const playBtn = panel.querySelector<HTMLButtonElement>('[data-act="play"]')!;
+const status = panel.querySelector<HTMLElement>(".status")!;
+const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+
+function updatePanel() {
+  const playing = mode !== "paused";
+  playBtn.textContent = playing ? "❚❚ Pause" : "▶ Start";
+  playBtn.setAttribute("aria-label", playing ? "Pause" : "Start");
+  if (mode === "scheduled") {
+    const opens = wallTarget - duration * 1000;
+    status.textContent =
+      Date.now() < opens
+        ? `Ends at ${timeFmt.format(wallTarget)} · holding at ${format(duration)} until ${timeFmt.format(opens)}`
+        : `Ends at ${timeFmt.format(wallTarget)}`;
+  } else {
+    status.textContent = playing
+      ? "Running · Space pauses · ← → adjust · R resets · F fullscreen"
+      : "Paused · Space starts · ← → adjust · R resets · F fullscreen";
+  }
+}
+
+function parseLeft(v: string): number | null {
+  const t = v.trim();
+  if (/^\d+$/.test(t)) return Number(t) * 60; // "8" means 8 minutes
+  const m = /^(\d{1,3}):(\d{1,2})$/.exec(t);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+panel.addEventListener("click", (e) => {
+  const act = (e.target as HTMLElement).closest<HTMLElement>("[data-act]")?.dataset.act;
+  if (!act) return;
+  if (act === "play") mode === "paused" ? start() : pause();
+  else if (act === "reset") reset();
+  else if (act === "full") toggleFullscreen();
+  else nudge(Number(act));
+});
+
+panel.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const form = e.target as HTMLFormElement;
+  const input = form.elements.namedItem("v") as HTMLInputElement;
+  if (form.dataset.form === "set") {
+    const sec = parseLeft(input.value || "10:00");
+    if (sec !== null) setLeft(sec);
+  } else {
+    scheduleEnd(input.value);
+  }
+  input.blur();
+});
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+}
+
 addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if ((e.target as HTMLElement).tagName === "INPUT") return;
   const step = e.shiftKey ? 60 : 10;
   switch (e.key) {
     case " ":
       e.preventDefault();
-      if (running) pause();
-      else start();
+      if (mode === "paused") start();
+      else pause();
       break;
     case "ArrowLeft":
       nudge(step);
@@ -325,38 +408,40 @@ addEventListener("keydown", (e) => {
       break;
     case "f":
     case "F":
-      if (document.fullscreenElement) document.exitFullscreen();
-      else document.documentElement.requestFullscreen().catch(() => {});
+      toggleFullscreen();
       break;
     case "r":
     case "R":
-      location.reload();
+      reset();
       break;
   }
 });
 
-stage.addEventListener("click", () => {
-  if (!running) start();
-});
-
-let cursorTimer = 0;
-addEventListener("mousemove", () => {
-  document.body.classList.remove("hide-cursor");
-  clearTimeout(cursorTimer);
-  cursorTimer = window.setTimeout(() => document.body.classList.add("hide-cursor"), 2000);
-});
+// The panel and pointer show on any activity and hide after 3 s, so the projector stays clean.
+let idleTimer = 0;
+function wake() {
+  document.body.classList.remove("panel-hidden", "hide-cursor");
+  clearTimeout(idleTimer);
+  idleTimer = window.setTimeout(() => {
+    if (panel.matches(":hover, :focus-within")) return wake();
+    document.body.classList.add("panel-hidden", "hide-cursor");
+  }, 3000);
+}
+for (const ev of ["mousemove", "pointerdown", "keydown", "touchstart"]) addEventListener(ev, wake, { passive: true });
+setInterval(updatePanel, 15000);
 
 /* ---------- boot ---------- */
 
-(Object.keys(CORNERS) as (keyof typeof CORNERS)[]).forEach((k) => {
-  const cls = { topLeft: "tl", topRight: "tr", bottomLeft: "bl" }[k];
-  corners.querySelector(`.${cls}`)!.textContent = CORNERS[k];
-});
+corners.querySelector(".svc")!.textContent = CORNERS.topLeft;
+corners.querySelector(".when")!.textContent = CORNERS.topRight;
+corners.querySelector(".bl")!.textContent = CORNERS.bottomLeft;
 kicker.textContent = KICKER;
 
 Promise.all([document.fonts.load('700 100px "Array"'), bg.load()]).then(() => {
   document.body.classList.add("ready");
-  if (wallTarget !== null) document.body.classList.add("running");
+  if (endParam) scheduleEnd(endParam);
+  updatePanel();
+  wake();
   measureDigits();
   bg.next();
   requestAnimationFrame(frame);

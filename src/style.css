@@ -137,26 +137,56 @@ body.hide-cursor {
   line-height: 1;
 }
 
-#corners .corner {
-  position: absolute;
-  font-size: 20px;
-  letter-spacing: 0.16em;
-  text-shadow: 0 0 18px rgb(0 0 0 / 0.7);
+#logo {
+  inset: auto;
+  left: 60px;
+  top: 44px;
+  width: auto;
+  height: 190px;
+  filter: drop-shadow(0 0 24px rgb(0 0 0 / 0.5));
+  pointer-events: none;
 }
 
-.corner.tl {
-  left: 72px;
-  top: 64px;
+/* Dark bands top and bottom so the service info reads over any picture. */
+#scrim {
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.72) 0px, rgb(0 0 0 / 0.4) 190px, transparent 330px),
+    linear-gradient(0deg, rgb(0 0 0 / 0.68) 0px, rgb(0 0 0 / 0.3) 130px, transparent 240px);
+}
+
+#corners .corner {
+  position: absolute;
+  text-shadow: 0 0 22px rgb(0 0 0 / 0.75);
 }
 
 .corner.tr {
   right: 72px;
   top: 64px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.corner.tr .svc {
+  font-size: 44px;
+  line-height: 1;
+}
+
+.corner.tr .when {
+  font-size: 36px;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  opacity: 0.9;
 }
 
 .corner.bl {
   left: 72px;
   bottom: 64px;
+  font-size: 36px;
+  letter-spacing: 0.06em;
+  line-height: 1;
 }
 
 /* ---------- timer ---------- */
@@ -370,7 +400,6 @@ body.hide-cursor {
 
 /* ---------- chrome outside the stage ---------- */
 
-#hint,
 #loading {
   position: fixed;
   left: 50%;
@@ -386,16 +415,106 @@ body.hide-cursor {
   transition: opacity 0.4s;
 }
 
-#hint b {
-  color: #fff;
-}
-
 #loading {
   bottom: 50%;
 }
 
-body.running #hint,
 body.ready #loading {
   opacity: 0;
   pointer-events: none;
+}
+
+/* ---------- operator panel (outside the stage, never on the projected picture unless the mouse moves) ---------- */
+
+#panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: fit-content;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgb(20 20 20 / 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #eee;
+  font: 500 14px/1 system-ui, -apple-system, sans-serif;
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 10;
+}
+
+body.panel-hidden #panel {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+
+#panel button {
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: rgb(255 255 255 / 0.1);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+
+#panel button:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+#panel button:active {
+  transform: scale(0.96);
+}
+
+#panel button.primary {
+  background: #f3ede1;
+  color: #050505;
+  min-width: 96px;
+}
+
+#panel form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#panel label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.85;
+}
+
+#panel input {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  font: inherit;
+  color-scheme: dark;
+}
+
+#panel .sep {
+  width: 1px;
+  height: 24px;
+  background: rgb(255 255 255 / 0.15);
+}
+
+#panel .status {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.65;
+  padding-top: 2px;
 }
